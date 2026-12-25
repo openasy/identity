@@ -10,6 +10,8 @@
     "provisioning": "Hazırlama",
     "directories": "Dizinler",
     "apiTokens": "API token'ları",
+    "backups": "Yedekler",
+    "backupsDetail": "Bu ürünün veritabanı kopyaları ve geri yükleme.",
     "account": "Hesap",
     "adminsOnly": "Yalnızca yöneticiler",
     "askAnAdminOfThis": "Erişim için bu Identity'nin bir yöneticisine başvurun.",
@@ -236,6 +238,9 @@
     "passkeyOnly": "Yalnızca geçiş anahtarı"
   },
   "eventNames": {
+    "refused": "Bir isteği reddedildi",
+    "backupMade": "Yedek alındı",
+    "backupFailed": "Yedek alınamadı",
     "signedInToAnApplication": "Bir uygulamaya oturum açtı",
     "refusedAtAnApplication": "Bir uygulamada reddedildi",
     "signedInToIdentity": "Identity'ye oturum açtı",

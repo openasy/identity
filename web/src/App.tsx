@@ -14,18 +14,29 @@ import {
   toLocale,
   useLocalePreference,
 } from "@openasy/ui";
-import { AccountSettings, AuthGate, MembersSettings, SignInSettings, TokensSettings, useAccountMenu, useAuth, useInstallBrand } from "@openasy/auth/react";
+import {
+  AccountSettings,
+  AuthGate,
+  BackupsSettings,
+  MembersSettings,
+  SignInSettings,
+  TokensSettings,
+  useAccountMenu,
+  useAuth,
+  useInstallBrand,
+} from "@openasy/auth/react";
 import colophon from "virtual:openasy-colophon";
 import {
   AppWindow,
   ArrowLeft,
   ArrowRight,
+  DatabaseBackup,
   FolderTree,
-  RefreshCw,
   KeyRound,
   LayoutDashboard,
   LogIn,
   LogOut,
+  RefreshCw,
   ScrollText,
   UserRound,
   Users,
@@ -55,6 +66,7 @@ export const PAGES = [
   "provisioning",
   "directories",
   "tokens",
+  "backups",
   "about",
 ] as const;
 type Page = (typeof PAGES)[number];
@@ -70,6 +82,7 @@ const SETTINGS = (t: T) =>
     members: [t("settings.members"), t("settings.membersText")],
     signin: [t("settings.signin"), t("settings.signinText")],
     tokens: [t("settings.tokens"), t("settings.tokensText")],
+    backups: [t("product.backups"), t("product.backupsDetail")],
   }) as const;
 
 // An application sent someone here to sign in (/?return=/interaction/<uid>, or /saml/continue/<id> for SAML): once
@@ -170,6 +183,7 @@ function Product() {
           { id: "provisioning", label: t("product.provisioning"), icon: RefreshCw },
           { id: "directories", label: t("product.directories"), icon: FolderTree },
           { id: "tokens", label: t("product.apiTokens"), icon: KeyRound },
+          { id: "backups", label: t("product.backups"), icon: DatabaseBackup },
         ]
       : []),
     { id: "account", label: t("product.account"), icon: UserRound },
@@ -256,7 +270,17 @@ function Product() {
               </span>
             </Callout>
           )}
-          {shown === "account" ? <AccountSettings /> : shown === "members" ? <MembersSettings /> : shown === "signin" ? <SignInSettings /> : <TokensSettings />}
+          {shown === "account" ? (
+            <AccountSettings />
+          ) : shown === "members" ? (
+            <MembersSettings />
+          ) : shown === "signin" ? (
+            <SignInSettings />
+          ) : shown === "tokens" ? (
+            <TokensSettings />
+          ) : (
+            <BackupsSettings />
+          )}
         </>
       )}
     </AppShell>

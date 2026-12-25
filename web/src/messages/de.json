@@ -10,6 +10,8 @@
     "provisioning": "Bereitstellung",
     "directories": "Verzeichnisse",
     "apiTokens": "API-Tokens",
+    "backups": "Sicherungen",
+    "backupsDetail": "Kopien der Datenbank dieses Produkts und wie man eine wiederherstellt.",
     "account": "Konto",
     "adminsOnly": "Nur für Admins",
     "askAnAdminOfThis": "Bitten Sie einen Admin dieses Identity um Zugriff.",
@@ -236,6 +238,9 @@
     "passkeyOnly": "Nur Passkey"
   },
   "eventNames": {
+    "refused": "Eine Anfrage wurde abgelehnt",
+    "backupMade": "Sicherung erstellt",
+    "backupFailed": "Sicherung fehlgeschlagen",
     "signedInToAnApplication": "Bei einer Anwendung angemeldet",
     "refusedAtAnApplication": "Bei einer Anwendung abgelehnt",
     "signedInToIdentity": "Bei Identity angemeldet",

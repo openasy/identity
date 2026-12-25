@@ -35,6 +35,7 @@ export async function startApp(opts: Partial<AppOptions> & { version: string }) 
     users: true,
     externalPasswords: { managedBy: directories.managedBy, verify: directories.verify },
     onEvent: (e) => audit.record(e),
+    audit: false,
     onOidcSignIn: (s) => directory.syncGroups(s.userId, s.provider, s.groups),
     preferenceOrigins: () => directory.applicationOrigins(),
   });

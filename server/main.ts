@@ -67,6 +67,7 @@ const auth = createAuth({
   secretsKey: kek,
   // Audit log (ADR 0013): every sign-in, failure and change to members, tokens and providers.
   onEvent: (event) => audit.record(event),
+  audit: false, // Identity keeps its own log, with the sign-ins to applications
 });
 const oidc = createOidc({ db, keyring: createKeyring(kek), directory, auth, audit, issuer: publicUrl });
 const saml = await createSaml({ db, keyring: createKeyring(kek), directory, audit, issuer: publicUrl, signedIn: oidc.signedIn, missing: oidc.missing });

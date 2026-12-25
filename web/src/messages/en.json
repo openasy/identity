@@ -10,6 +10,8 @@
     "provisioning": "Provisioning",
     "directories": "Directories",
     "apiTokens": "API tokens",
+    "backups": "Backups",
+    "backupsDetail": "Copies of this product's database, and how to restore one.",
     "account": "Account",
     "adminsOnly": "Admins only",
     "askAnAdminOfThis": "Ask an admin of this Identity for access.",
@@ -236,6 +238,9 @@
     "passkeyOnly": "Passkey only"
   },
   "eventNames": {
+    "refused": "Was refused a request",
+    "backupMade": "Backup made",
+    "backupFailed": "Backup failed",
     "signedInToAnApplication": "Signed in to an application",
     "refusedAtAnApplication": "Refused at an application",
     "signedInToIdentity": "Signed in to Identity",

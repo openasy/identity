@@ -357,6 +357,15 @@ export function createApp({ db, version, auth, directory, oidc, audit, scim, dir
     return p.kind === "session" ? p.user.id : `token:${p.tokenId}`;
   }
 
+  /** After a 403: who was refused goes to the audit log. Requests from another site and unfinished sign-ins do not. */
+  function auditRefusal(req: IncomingMessage, path: string) {
+    try {
+      audit.refused(authorize(req, "user")!, req.method ?? "GET", path, req.socket.remoteAddress);
+    } catch (err) {
+      if (!(err instanceof AuthError)) throw err;
+    }
+  }
+
   async function route(req: IncomingMessage, res: ServerResponse): Promise<string> {
     const url = new URL(req.url ?? "/", "http://localhost");
     const path = url.pathname;
@@ -393,7 +402,10 @@ export function createApp({ db, version, auth, directory, oidc, audit, scim, dir
 
     if (await saml.handle(req, res, path)) return "/saml";
 
-    if (await auth.handle(req, res)) return auth.routeName(req) ?? "/api/v1/auth/*";
+    if (await auth.handle(req, res)) {
+      if (res.statusCode === 403) auditRefusal(req, path);
+      return auth.routeName(req) ?? "/api/v1/auth/*";
+    }
 
     for (const r of compiled) {
       const m = path.match(r.re);
@@ -405,8 +417,10 @@ export function createApp({ db, version, auth, directory, oidc, audit, scim, dir
         const result = await r.handle({ req, res, params, record, body: () => readJson(req, r.bodyLimit) });
         if (!res.headersSent && result !== undefined) json(res, 200, result);
       } catch (err) {
-        if (err instanceof AuthError) sendProblem(res, err);
-        else if (err instanceof HttpProblem) problem(res, err.status, err.code, err.message);
+        if (err instanceof AuthError) {
+          sendProblem(res, err);
+          if (err.code === "forbidden") auditRefusal(req, path);
+        } else if (err instanceof HttpProblem) problem(res, err.status, err.code, err.message);
         else throw err;
       }
       return r.path;

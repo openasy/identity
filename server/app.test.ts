@@ -48,3 +48,21 @@ describe("other products", () => {
     await linked.close();
   });
 });
+
+describe("refused requests", () => {
+  it("are in the audit log, whether Identity or the shared sign-in refused them", async () => {
+    const own = await startApp({ version: "1.2.3" });
+    const owner = await createOwner(own);
+    const token = await owner.json<{ token: string }>("/api/v1/auth/tokens", { body: { name: "reader", role: "viewer", days: 7 } });
+    const headers = { authorization: `Bearer ${token.body.token}`, "content-type": "application/json" };
+    for (const path of ["/api/v1/groups", "/api/v1/auth/tokens"]) {
+      expect((await fetch(`${own.base}${path}`, { method: "POST", headers, body: "{}" })).status).toBe(403);
+    }
+    // Nobody is known to have asked this.
+    expect((await fetch(`${own.base}/api/v1/groups`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status).toBe(401);
+    const refused = own.audit.list({ type: "refused" });
+    expect(refused.map((e) => e.detail).sort()).toEqual(["POST /api/v1/auth/tokens", "POST /api/v1/groups"]);
+    expect(refused[0]!.actor).toMatch(/^token:/);
+    await own.close();
+  });
+});

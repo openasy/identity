@@ -26,7 +26,7 @@ export interface AuditEntry extends AuditEvent {
 }
 
 /** Sign-ins and refusals: failures among them show as warnings in the log. */
-const WARN = new Set(["sign-in-failed", "session-ended", "app-sign-in-refused"]);
+const WARN = new Set(["sign-in-failed", "session-ended", "app-sign-in-refused", "refused"]);
 
 export function createAudit(db: DatabaseSync) {
   function record(e: AuditEvent) {
@@ -42,6 +42,13 @@ export function createAudit(db: DatabaseSync) {
       e.detail ?? null,
     );
     log(WARN.has(e.type) ? "warn" : "info", "audit", { event: e });
+  }
+
+  /** A request refused to someone who is signed in, at most 60 times an hour each, so a script does not fill the disk. */
+  function refused(actor: string, method: string, path: string, ip?: string) {
+    const hour = new Date(Date.now() - 3_600_000).toISOString();
+    const { n } = db.prepare("SELECT COUNT(*) AS n FROM audit WHERE type = 'refused' AND actor = ? AND at >= ?").get(actor, hour) as { n: number };
+    if (n < 60) record({ type: "refused", actor, target: path, ip, detail: `${method} ${path}` });
   }
 
   /** The newest first; `type` narrows to one kind, `since` to events after a time. */
@@ -104,7 +111,7 @@ export function createAudit(db: DatabaseSync) {
     db.prepare("DELETE FROM audit WHERE at < ?").run(new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString());
   }
 
-  return { record, list, count, hourly, byApplication, purge };
+  return { record, refused, list, count, hourly, byApplication, purge };
 }
 
 export type Audit = ReturnType<typeof createAudit>;
