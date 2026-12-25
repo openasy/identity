@@ -57,6 +57,15 @@ jobs:
           docker logs smoke | grep -q 'no owner yet'
           docker logs smoke
 
+      # ADR 0027: no image goes out with a known serious vulnerability that has a fix.
+      - name: Look for known vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: identity:ci
+          only-fixed: true
+          severity-cutoff: high
+          output-format: table
+
   # People and groups from a real LDAP server, and sign-in with its passwords (ADR 0034).
   ldap:
     runs-on: ubuntu-latest
